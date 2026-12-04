@@ -4,6 +4,14 @@
  * and dynamically renders products on items.html, category.html, and index.html.
  */
 
+// Auto-detect Live Server (port 5500 / other ports) vs Flask dev server (port 5000)
+var HEARTLY_API_BASE = window.HEARTLY_API_BASE || (
+  (window.location.port && window.location.port !== '5000') 
+    ? `${window.location.protocol}//${window.location.hostname}:5000` 
+    : ''
+);
+window.HEARTLY_API_BASE = HEARTLY_API_BASE;
+
 const HeartlyProducts = {
   // Built-in fallback matching product.json exactly (ensures 100% offline & file:// protocol support)
   FALLBACK_DATA: [
@@ -112,18 +120,41 @@ const HeartlyProducts = {
   // 1. Fetch & Load Products
   async loadProducts() {
     try {
-      const response = await fetch('product.json');
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-      if (Array.isArray(data) && data.length > 0) {
-        this.products = data;
-      } else {
+      // First try Flask MySQL API endpoint (supports Live Server cross-origin)
+      const apiRes = await fetch(`${HEARTLY_API_BASE}/api/products`);
+      if (apiRes.ok) {
+        const apiData = await apiRes.json();
+        if (apiData.success && Array.isArray(apiData.products) && apiData.products.length > 0) {
+          // Normalize MySQL columns (name -> title, image_url -> image)
+          this.products = apiData.products.map(p => ({
+            id: p.id,
+            title: p.name || p.title,
+            category: (p.category ? p.category.charAt(0).toUpperCase() + p.category.slice(1) : 'Gifts'),
+            price: Number(p.price) || 0,
+            description: p.description || '',
+            image: p.image_url || p.image || 'image/dairy.jpeg'
+          }));
+          window.HEARTLY_PRODUCTS = this.products;
+          return this.products;
+        }
+      }
+      throw new Error('API unavailable, attempting local file fallback');
+    } catch (apiErr) {
+      // Fallback 1: product.json
+      try {
+        const response = await fetch('product.json');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (Array.isArray(data) && data.length > 0) {
+          this.products = data;
+        } else {
+          this.products = this.FALLBACK_DATA;
+        }
+      } catch (err) {
+        // Fallback 2: In-memory fallback
+        console.info('Loaded product dataset via local fallback:', err.message);
         this.products = this.FALLBACK_DATA;
       }
-    } catch (err) {
-      // In file:// protocol or offline, safely use the single-source fallback
-      console.info('Loaded product dataset via local fallback (file:// protocol):', err.message);
-      this.products = this.FALLBACK_DATA;
     }
 
     window.HEARTLY_PRODUCTS = this.products;

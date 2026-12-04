@@ -4,6 +4,14 @@
  * dynamic checkout rendering, and live tracking data.
  */
 
+// Auto-detect Live Server (port 5500 / other ports) vs Flask dev server (port 5000)
+var HEARTLY_API_BASE = window.HEARTLY_API_BASE || (
+  (window.location.port && window.location.port !== '5000') 
+    ? `${window.location.protocol}//${window.location.hostname}:5000` 
+    : ''
+);
+window.HEARTLY_API_BASE = HEARTLY_API_BASE;
+
 const HeartlyCart = {
   STORAGE_KEY: 'heartly_cart',
   ORDER_KEY: 'heartly_last_order',
@@ -319,7 +327,7 @@ const HeartlyCart = {
     }
   },
 
-  processCheckout() {
+  async processCheckout() {
     const items = this.getItems();
     if (items.length === 0) {
       alert('Your cart is empty! Please select at least one gift item.');
@@ -345,8 +353,23 @@ const HeartlyCart = {
     const totals = this.getTotals();
     const orderNumber = 'HTLY-' + Math.floor(10000 + Math.random() * 90000);
 
+    // Get current logged-in user if available
+    let currentUserId = null;
+    if (typeof HeartlyAuth !== 'undefined' && HeartlyAuth.getCurrentUser) {
+      const u = HeartlyAuth.getCurrentUser();
+      if (u && u.id) {
+        if (typeof u.id === 'number') {
+          currentUserId = u.id;
+        } else {
+          const numId = parseInt(String(u.id).replace(/[^0-9]/g, ''));
+          if (!isNaN(numId)) currentUserId = numId;
+        }
+      }
+    }
+
     const orderData = {
       orderId: orderNumber,
+      userId: currentUserId,
       receiverName,
       receiverPhone,
       receiverEmail,
@@ -355,13 +378,41 @@ const HeartlyCart = {
       items,
       totals,
       date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
-      status: 'Out for Delivery'
+      status: 'Order Placed'
     };
+
+    // UI feedback on checkout button
+    const completeBtn = document.getElementById('btn-complete-order');
+    const originalText = completeBtn ? completeBtn.innerHTML : '';
+    if (completeBtn) {
+      completeBtn.disabled = true;
+      completeBtn.innerHTML = 'Placing Joyful Order into Database...';
+      completeBtn.style.opacity = '0.75';
+    }
+
+    try {
+      // Send to Flask MySQL API (supports Live Server cross-origin)
+      const response = await fetch(`${HEARTLY_API_BASE}/api/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderData)
+      });
+
+      if (!response.ok) {
+        const errJson = await response.json().catch(() => ({}));
+        console.warn('API returned non-200 status:', response.status, errJson);
+      } else {
+        const resData = await response.json().catch(() => ({}));
+        console.log('Order created successfully in MySQL:', resData);
+      }
+    } catch (apiErr) {
+      console.info('Server offline or network error, continuing with local storage:', apiErr.message);
+    }
 
     try {
       localStorage.setItem(this.ORDER_KEY, JSON.stringify(orderData));
       
-      // If a user is logged in, link this order to their profile history!
+      // If a user is logged in, link this order to their profile history
       if (typeof HeartlyAuth !== 'undefined' && HeartlyAuth.recordOrderForCurrentUser) {
         HeartlyAuth.recordOrderForCurrentUser(orderData);
       }
@@ -369,19 +420,65 @@ const HeartlyCart = {
       // Clear active cart once placed
       this.clearCart();
     } catch (e) {
-      console.error('Error saving order:', e);
+      console.error('Error saving order locally:', e);
     }
 
-    // Redirect to tracking page
-    window.location.href = 'track.html';
+    // Redirect to tracking page with orderId query parameter
+    window.location.href = `track.html?orderId=${encodeURIComponent(orderNumber)}`;
   },
 
   // 6. Tracking Page Dynamic Update
-  renderTrackingPage() {
+  async renderTrackingPage() {
     try {
-      const orderJson = localStorage.getItem(this.ORDER_KEY);
-      if (!orderJson) return;
-      const order = JSON.parse(orderJson);
+      // Check URL query parameter first, e.g. ?orderId=HTLY-12345
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryOrderId = urlParams.get('orderId');
+
+      let order = null;
+
+      // Attempt to load live status from MySQL backend if orderId is provided
+      if (queryOrderId) {
+        try {
+          const apiRes = await fetch(`${HEARTLY_API_BASE}/api/orders/${encodeURIComponent(queryOrderId)}`);
+          if (apiRes.ok) {
+            const apiData = await apiRes.json();
+            if (apiData.success && apiData.order) {
+              const o = apiData.order;
+              order = {
+                orderId: o.order_number,
+                receiverName: o.receiver_name,
+                receiverPhone: o.receiver_phone,
+                giftMessage: o.gift_message,
+                status: o.order_status,
+                totals: {
+                  subtotal: o.subtotal,
+                  delivery: o.delivery_fee,
+                  tax: o.tax,
+                  total: o.total_amount
+                },
+                items: (o.items || []).map(it => ({
+                  name: it.product_name,
+                  price: it.unit_price,
+                  quantity: it.quantity,
+                  image: 'image/box.jpeg'
+                }))
+              };
+            }
+          }
+        } catch (fetchErr) {
+          console.info('Could not fetch order from server, using local storage fallback:', fetchErr.message);
+        }
+      }
+
+      // Fallback to localStorage last order if API did not return
+      if (!order) {
+        const orderJson = localStorage.getItem(this.ORDER_KEY);
+        if (orderJson) {
+          order = JSON.parse(orderJson);
+        }
+      }
+
+      if (!order) return;
 
       // 1. Update Order # & Receiver Name in subhead
       const pageSub = document.querySelector('.page-sub');
@@ -410,12 +507,14 @@ const HeartlyCart = {
         const itemsList = order.items.map(it => `
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; font-size:12px;">
             <div style="display:flex; align-items:center; gap:8px;">
-              <img src="${it.image}" alt="${it.name}" style="width:24px; height:24px; border-radius:4px; object-fit:cover;" />
+              <img src="${it.image || 'image/box.jpeg'}" alt="${it.name}" style="width:24px; height:24px; border-radius:4px; object-fit:cover;" />
               <span style="font-weight:600; color:#333;">${it.name} &times; ${it.quantity}</span>
             </div>
             <span style="color:#b7102a; font-weight:700;">$${(it.price * it.quantity).toFixed(2)}</span>
           </div>
         `).join('');
+
+        const totalDisplay = (order.totals && order.totals.total) ? order.totals.total.toFixed(2) : '0.00';
 
         itemsSnippet.innerHTML = `
           <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#999; margin-bottom:8px;">
@@ -424,7 +523,7 @@ const HeartlyCart = {
           ${itemsList}
           <div style="display:flex; justify-content:space-between; margin-top:8px; padding-top:6px; border-top:1px dashed #eee; font-weight:700; font-size:12px;">
             <span>Total Paid</span>
-            <span style="color:#b7102a;">$${order.totals.total.toFixed(2)}</span>
+            <span style="color:#b7102a;">$${totalDisplay}</span>
           </div>
         `;
       }

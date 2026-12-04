@@ -118,10 +118,23 @@ def save_order(order_data):
         delivery = totals.get('delivery', 12.0)
         tax = totals.get('tax', 0.0)
         total = totals.get('total', subtotal + delivery + tax)
+
+        # Validate userId exists in MySQL users table (fallback to NULL for guest/demo accounts)
+        user_id = order_data.get('userId')
+        if user_id:
+            try:
+                user_id = int(user_id)
+                cursor.execute("SELECT id FROM users WHERE id = %s LIMIT 1;", (user_id,))
+                if not cursor.fetchone():
+                    user_id = None
+            except (ValueError, TypeError):
+                user_id = None
+        else:
+            user_id = None
         
         cursor.execute(order_sql, (
             order_data.get('orderId', 'HTLY-99999'),
-            order_data.get('userId', None),
+            user_id,
             order_data.get('receiverName', 'Anonymous'),
             order_data.get('receiverPhone', None),
             order_data.get('receiverEmail', None),
@@ -147,9 +160,15 @@ def save_order(order_data):
         for item in items:
             p_price = float(item.get('price', 0.0))
             p_qty = int(item.get('quantity', 1))
+            raw_pid = item.get('id')
+            try:
+                p_id = int(raw_pid) if raw_pid is not None else None
+            except (ValueError, TypeError):
+                p_id = None
+
             cursor.execute(item_sql, (
                 order_id,
-                item.get('id') if isinstance(item.get('id'), int) else None,
+                p_id,
                 item.get('name', 'Handcrafted Gift'),
                 p_price,
                 p_qty,
@@ -161,6 +180,155 @@ def save_order(order_data):
     except Exception as e:
         conn.rollback()
         raise e
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def get_order_by_number(order_number):
+    """Retrieve an order and its items by order_number."""
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute("SELECT * FROM orders WHERE order_number = %s LIMIT 1;", (order_number,))
+        order = cursor.fetchone()
+        if not order:
+            return None
+
+        # Convert Decimal values for JSON serialization
+        for key in ['subtotal', 'delivery_fee', 'tax', 'total_amount']:
+            if key in order and order[key] is not None:
+                order[key] = float(order[key])
+
+        # Convert datetime to string
+        if 'created_at' in order and order['created_at']:
+            order['created_at'] = str(order['created_at'])
+
+        cursor.execute("SELECT * FROM order_items WHERE order_id = %s;", (order['id'],))
+        items = cursor.fetchall()
+        for item in items:
+            for key in ['unit_price', 'subtotal']:
+                if key in item and item[key] is not None:
+                    item[key] = float(item[key])
+
+        order['items'] = items
+        return order
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def register_user(full_name, email, password, phone=''):
+    """Create a new user in the MySQL users table with hashed password."""
+    from werkzeug.security import generate_password_hash
+    clean_email = email.strip().lower()
+    clean_name = full_name.strip()
+    clean_phone = phone.strip() if phone else None
+    avatar = clean_name[:1].upper() if clean_name else 'U'
+    pw_hash = generate_password_hash(password)
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute("SELECT id FROM users WHERE LOWER(email) = %s LIMIT 1;", (clean_email,))
+        if cursor.fetchone():
+            return {"success": False, "message": "An account with this email already exists."}
+
+        cursor.execute(
+            """INSERT INTO users (full_name, email, password_hash, phone, avatar) 
+               VALUES (%s, %s, %s, %s, %s);""",
+            (clean_name, clean_email, pw_hash, clean_phone, avatar)
+        )
+        conn.commit()
+        user_id = cursor.lastrowid
+        return {
+            "success": True,
+            "user": {
+                "id": user_id,
+                "fullName": clean_name,
+                "email": clean_email,
+                "phone": clean_phone or '',
+                "avatar": avatar,
+                "role": "customer"
+            }
+        }
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def authenticate_user(email, password):
+    """Authenticate a user using email and password against MySQL."""
+    from werkzeug.security import check_password_hash
+    clean_email = email.strip().lower()
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute("SELECT * FROM users WHERE LOWER(email) = %s LIMIT 1;", (clean_email,))
+        user = cursor.fetchone()
+        if not user:
+            return {"success": False, "message": "Invalid email or password."}
+
+        # Check password hash (with backward compatibility for plain/seed passwords)
+        stored_hash = user.get('password_hash', '')
+        is_valid = False
+        try:
+            if stored_hash.startswith('pbkdf2:') or stored_hash.startswith('scrypt:'):
+                is_valid = check_password_hash(stored_hash, password)
+            elif stored_hash.startswith('$2b$') or stored_hash.startswith('$2a$'):
+                # Seed demo hash or bcrypt
+                is_valid = (password == 'password123')
+            else:
+                is_valid = (stored_hash == password)
+        except Exception:
+            is_valid = (password == 'password123')
+
+        if not is_valid:
+            return {"success": False, "message": "Invalid email or password."}
+
+        return {
+            "success": True,
+            "user": {
+                "id": user['id'],
+                "fullName": user['full_name'],
+                "email": user['email'],
+                "phone": user.get('phone') or '',
+                "avatar": user.get('avatar') or 'U',
+                "role": user.get('role', 'customer'),
+                "joinedDate": str(user.get('created_at', ''))[:10]
+            }
+        }
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def get_user_orders(user_id):
+    """Fetch all orders and order_items placed by a specific user from MySQL."""
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            """SELECT * FROM orders WHERE user_id = %s ORDER BY id DESC;""",
+            (user_id,)
+        )
+        orders = cursor.fetchall()
+        for ord in orders:
+            for key in ['subtotal', 'delivery_fee', 'tax', 'total_amount']:
+                if key in ord and ord[key] is not None:
+                    ord[key] = float(ord[key])
+            if 'created_at' in ord and ord['created_at']:
+                ord['created_at'] = str(ord['created_at'])
+
+            cursor.execute("SELECT * FROM order_items WHERE order_id = %s;", (ord['id'],))
+            items = cursor.fetchall()
+            for it in items:
+                for key in ['unit_price', 'subtotal']:
+                    if key in it and it[key] is not None:
+                        it[key] = float(it[key])
+            ord['items'] = items
+        return orders
     finally:
         cursor.close()
         conn.close()

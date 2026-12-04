@@ -72,6 +72,70 @@ def create_order():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
+@app.route('/api/orders/<order_number>', methods=['GET'])
+def get_order(order_number):
+    """Retrieve an order by its order number from MySQL."""
+    try:
+        order = db.get_order_by_number(order_number)
+        if not order:
+            return jsonify({"success": False, "error": "Order not found"}), 404
+        return jsonify({"success": True, "order": order}), 200
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route('/api/auth/register', methods=['POST'])
+def register():
+    """Register a new user in MySQL."""
+    data = request.get_json() or {}
+    full_name = data.get('fullName', '').strip()
+    email = data.get('email', '').strip()
+    password = data.get('password', '')
+    phone = data.get('phone', '')
+
+    if not full_name or not email or not password:
+        return jsonify({"success": False, "message": "All fields are required"}), 400
+    if len(password) < 6:
+        return jsonify({"success": False, "message": "Password must be at least 6 characters"}), 400
+
+    try:
+        result = db.register_user(full_name, email, password, phone)
+        status_code = 201 if result.get('success') else 400
+        return jsonify(result), status_code
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+
+
+@app.route('/api/auth/login', methods=['POST'])
+def login():
+    """Authenticate an existing user with MySQL."""
+    data = request.get_json() or {}
+    email = data.get('email', '').strip()
+    password = data.get('password', '')
+
+    if not email or not password:
+        return jsonify({"success": False, "message": "Email and password are required"}), 400
+
+    try:
+        result = db.authenticate_user(email, password)
+        status_code = 200 if result.get('success') else 401
+        return jsonify(result), status_code
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+
+
+@app.route('/api/users/<int:user_id>/orders', methods=['GET'])
+def get_user_order_history(user_id):
+    """Retrieve all orders placed by this user from MySQL."""
+    try:
+        orders = db.get_user_orders(user_id)
+        return jsonify({"success": True, "count": len(orders), "orders": orders}), 200
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+
+
 # ============================================================================
 # Frontend Static File Serving
 # ============================================================================
