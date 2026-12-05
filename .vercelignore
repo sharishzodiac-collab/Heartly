@@ -1,0 +1,8 @@
+server.py
+db.py
+database.sql
+requirements.txt
+__pycache__/
+*.pyc
+venv/
+.env
