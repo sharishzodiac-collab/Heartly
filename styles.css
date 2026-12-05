@@ -725,7 +725,8 @@
 
         @media (max-width: 768px) {
             .bento-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
             }
             .section-trending {
                 padding: 3rem 1.25rem;
@@ -737,7 +738,7 @@
             }
             .card-large,
             .card-small {
-                height: 320px;
+                height: 300px;
             }
         }
 
@@ -748,17 +749,60 @@
             .section-trending {
                 padding: 2.25rem 1rem;
             }
+            .section-trending .container {
+                padding: 0;
+            }
+            .bento-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.75rem;
+            }
             .card-large,
             .card-small {
-                height: 280px;
-                border-radius: 1.25rem;
+                height: 250px;
+                border-radius: 1.15rem;
             }
             .card-overlay {
-                padding: 1.25rem;
+                padding: 0.9rem;
+                background: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.25) 60%, rgba(0, 0, 0, 0) 100%);
+            }
+            .card-overlay .badge {
+                font-size: 0.625rem;
+                margin-bottom: 0.3rem;
+            }
+            .card-overlay h3,
+            .card-overlay .h3 {
+                font-size: 0.95rem;
+                line-height: 1.2;
+                margin-bottom: 0.25rem;
+            }
+            .card-overlay .card-description {
+                font-size: 0.75rem;
+                line-height: 1.35;
+                margin-bottom: 0.6rem;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
             }
             .card-footer {
-                flex-wrap: wrap;
-                gap: 0.75rem;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.45rem;
+            }
+            .card-price {
+                font-size: 0.95rem;
+            }
+            .btn-card {
+                width: 100%;
+                padding: 0.45rem 0.75rem;
+                font-size: 0.75rem;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 340px) {
+            .bento-grid {
+                grid-template-columns: 1fr;
             }
         }
 
