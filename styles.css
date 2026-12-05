@@ -21,7 +21,8 @@
         }
 
         html {
-            scroll-behavior:smooth;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
         }
 
         body {
@@ -29,6 +30,7 @@
             color: var(--dark-text);
             line-height: 1.6;
             background: linear-gradient(90deg, #faf9fd 0%, #ffffff 100%);
+            overflow-x: hidden;
         }
 
         /* Typography */
@@ -105,9 +107,27 @@
             h3 {
                 font-size: 1.25rem;
             }
-            .container,
+            .container {
+                padding: 0 1.25rem;
+            }
             .section {
-                padding: 0 1.5rem;
+                padding: 3rem 1.25rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.75rem;
+                letter-spacing: -0.5px;
+            }
+            h2 {
+                font-size: 1.35rem;
+            }
+            .container {
+                padding: 0 1rem;
+            }
+            .section {
+                padding: 2.25rem 1rem;
             }
         }
         .h3{
@@ -397,13 +417,40 @@
             color: var(--warm-neutral);
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 960px) {
             .hero-content {
                 grid-template-columns: 1fr;
                 gap: 2rem;
             }
             .hero {
-                padding: 3rem 1.5rem;
+                padding: 3rem 1.5rem 2.5rem;
+            }
+            .hero-image-wrapper {
+                transform: none;
+                max-width: 480px;
+                margin: 0 auto;
+            }
+            .floating-card {
+                bottom: 12px;
+                left: 12px;
+                max-width: 190px;
+                padding: 0.75rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero {
+                padding: 2rem 1rem 2rem;
+            }
+            .hero-tagline {
+                font-size: 1rem;
+                margin-bottom: 1.5rem;
+            }
+            .form-group {
+                grid-template-columns: 1fr;
+            }
+            .hero-image-wrapper {
+                border-radius: 1.25rem;
             }
         }
 
@@ -670,19 +717,48 @@
             object-fit: cover;
         }
 
+        @media (max-width: 1024px) {
+            .items-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
         @media (max-width: 768px) {
-            .bento-grid,
+            .bento-grid {
+                grid-template-columns: 1fr;
+            }
+            .section-trending {
+                padding: 3rem 1.25rem;
+            }
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+            .card-large,
+            .card-small {
+                height: 320px;
+            }
+        }
+
+        @media (max-width: 600px) {
             .items-grid {
                 grid-template-columns: 1fr;
             }
             .section-trending {
-                padding: 3rem 1.5rem;
+                padding: 2.25rem 1rem;
             }
-        }
-
-        @media (max-width: 1024px) {
-            .items-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+            .card-large,
+            .card-small {
+                height: 280px;
+                border-radius: 1.25rem;
+            }
+            .card-overlay {
+                padding: 1.25rem;
+            }
+            .card-footer {
+                flex-wrap: wrap;
+                gap: 0.75rem;
             }
         }
 
@@ -757,15 +833,18 @@
         }
 
         @media (max-width: 768px) {
+            .section-how {
+                padding: 3rem 1.25rem;
+            }
+            .how-header {
+                margin-bottom: 2rem;
+            }
             .steps-container {
                 grid-template-columns: 1fr;
-                gap: 2rem;
+                gap: 1.75rem;
             }
             .step:not(:last-child) .step-number::after {
-                width: 2px;
-                height: calc(100% + 2rem);
-                left: 50%;
-                top: 48px;
+                display: none;
             }
         }
 
@@ -852,12 +931,21 @@
         }
 
         @media (max-width: 768px) {
+            .section-safety {
+                padding: 3rem 1.25rem;
+            }
             .safety-container {
                 grid-template-columns: 1fr;
+            }
+            .safety-description {
+                font-size: 1rem;
             }
         }
 
         /* Section - CTA */
+        .section-cta-wrapper {
+            padding: 5rem 4rem;
+        }
         .section-cta {
             background: linear-gradient(134.99deg, rgb(230, 57, 70) 0%, var(--primary-red) 100%);
             color: white;
@@ -962,11 +1050,34 @@
         }
 
         @media (max-width: 768px) {
+            .section-cta-wrapper {
+                padding: 2.5rem 1.25rem;
+            }
             .section-cta {
-                padding: 2rem 1.5rem;
+                padding: 2.25rem 1.25rem;
+                border-radius: 1.75rem;
             }
             .section-cta h2 {
-                font-size: 2rem;
+                font-size: 1.85rem;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .section-cta-wrapper {
+                padding: 2rem 1rem;
+            }
+            .section-cta h2 {
+                font-size: 1.6rem;
+            }
+            .cta-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+            .cta-buttons .btn-primary,
+            .cta-buttons .btn-secondary {
+                width: 100%;
+                padding: 0.85rem 1.5rem;
+                font-size: 1rem;
             }
         }
 
@@ -1060,6 +1171,7 @@
 
         .newsletter-form input {
             flex: 1;
+            min-width: 0;
         }
 
         .btn-newsletter {
@@ -1068,6 +1180,7 @@
             border: none;
             width: 40px;
             height: 40px;
+            flex-shrink: 0;
             border-radius: 9999px;
             cursor: pointer;
             display: flex;
@@ -1089,13 +1202,23 @@
 
         @media (max-width: 768px) {
             footer {
-                padding: 2rem 1.5rem 0;
+                padding: 2.5rem 1.25rem 0;
             }
             .footer-content {
                 grid-template-columns: repeat(2, 1fr);
                 gap: 1.5rem;
                 margin-bottom: 1.5rem;
                 padding-bottom: 1.5rem;
+            }
+        }
+
+        @media (max-width: 520px) {
+            footer {
+                padding: 2rem 1rem 0;
+            }
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
             }
         }
 

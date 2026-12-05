@@ -568,3 +568,113 @@
   color: #6b7280;
   line-height: 1.4;
 }
+
+/* ── Phone & Small Tablet Media Queries ── */
+@media (max-width: 600px) {
+  .auth-wrapper {
+    margin: 2rem auto 3rem;
+    padding: 0 1rem;
+  }
+
+  .auth-card {
+    padding: 1.5rem 1.25rem;
+    border-radius: 16px;
+  }
+
+  .auth-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .auth-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .auth-tab-btn {
+    font-size: 0.85rem;
+    padding: 8px;
+  }
+
+  .profile-container {
+    margin: 1.5rem auto 3rem;
+    padding: 0 1rem;
+  }
+
+  .profile-hero {
+    padding: 1.35rem 1.25rem;
+    gap: 1rem;
+  }
+
+  .profile-user-info {
+    gap: 1rem;
+  }
+
+  .user-large-avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 1.5rem;
+  }
+
+  .profile-names h2 {
+    font-size: 1.3rem;
+  }
+
+  .profile-stats-grid {
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-card {
+    padding: 1rem;
+  }
+
+  .stat-val {
+    font-size: 1.5rem;
+  }
+
+  .section-card {
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .section-title {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 1.05rem;
+  }
+
+  .profile-order-card {
+    padding: 1rem;
+  }
+
+  .order-card-header,
+  .order-card-footer {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .order-date {
+    display: block;
+    margin-left: 0;
+    margin-top: 2px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-user-pill {
+    padding: 5px 10px 5px 6px;
+    font-size: 0.8rem;
+    gap: 6px;
+  }
+
+  .user-avatar-badge {
+    width: 22px;
+    height: 22px;
+    font-size: 0.7rem;
+  }
+
+  .nav-login-btn {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    gap: 4px;
+  }
+}

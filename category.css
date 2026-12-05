@@ -33,6 +33,10 @@ img { display: block; max-width: 100%; }
 a { text-decoration: none; color: inherit; }
 button, input, select { font: inherit; }
 
+html, body {
+  overflow-x: hidden;
+}
+
 body {
   font-family: var(--font-sans);
   background: var(--bg);
@@ -228,6 +232,37 @@ body {
 
 @media (min-width: 768px) {
   .main-nav { display: flex; }
+}
+
+@media (max-width: 1023px) {
+  .layout { gap: 20px; padding-top: 20px; padding-bottom: 24px; }
+  .sidebar-title { font-size: 16px; margin-bottom: 10px; }
+  .cat-list { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .cat-list::-webkit-scrollbar { display: none; }
+  .cat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: var(--radius-pill);
+  }
+  .cat.is-active { border-color: var(--brand); }
+  .help-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 12px 14px;
+  }
+  .help-card p { display: none; }
+  .help-card .btn { margin-top: 0; width: auto; flex-shrink: 0; }
+}
+
+@media (max-width: 639px) {
+  .page-title { font-size: 32px; }
+  .sort { justify-content: space-between; width: 100%; }
+  .sort select { flex: 1; max-width: 220px; }
+  .footer-grid { gap: 24px; padding-top: 32px; padding-bottom: 32px; }
 }
 
 @media (min-width: 1024px) {

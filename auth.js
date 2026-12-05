@@ -529,9 +529,52 @@ const HeartlyAuth = {
     }
   },
 
-  // 7. Initialize
+  // 7. Mobile Navigation Toggle
+  initMobileNav() {
+    const containers = document.querySelectorAll('nav .nav-container');
+    containers.forEach(container => {
+      const navLinks = container.querySelector('.nav-links');
+      const navActions = container.querySelector('.nav-actions');
+      if (!navLinks || !navActions) return;
+
+      let toggleBtn = container.querySelector('.nav-toggle');
+      if (!toggleBtn) {
+        toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'nav-toggle';
+        toggleBtn.setAttribute('aria-label', 'Toggle navigation menu');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        toggleBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        `;
+        navActions.appendChild(toggleBtn);
+      }
+
+      if (!toggleBtn._navBound) {
+        toggleBtn._navBound = true;
+        toggleBtn.addEventListener('click', () => {
+          const isOpen = navLinks.classList.toggle('is-open');
+          toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+
+        navLinks.querySelectorAll('a').forEach(link => {
+          link.addEventListener('click', () => {
+            navLinks.classList.remove('is-open');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+    });
+  },
+
+  // 8. Initialize
   init() {
     this.updateNavUI();
+    this.initMobileNav();
 
     const path = window.location.pathname.toLowerCase();
     if (path.includes('auth.html')) {

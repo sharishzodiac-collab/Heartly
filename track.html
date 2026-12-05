@@ -7,6 +7,10 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html, body {
+      overflow-x: hidden;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #fafafa;
@@ -341,7 +345,24 @@
       grid-template-columns: 1.5fr 1fr 1fr 1fr;
       gap: 32px;
     }
-    @media (max-width: 640px) { .footer-inner { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 640px) {
+      main { padding: 24px 16px; }
+      .page-title { font-size: 24px; }
+      .status-bar { padding: 14px 16px; }
+      .timeline-wrap { padding: 24px 16px 20px; }
+      .tl-item { gap: 12px; }
+      .tl-label { flex-wrap: wrap; }
+      .courier-card { flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
+      .courier-eta { margin-left: 44px; text-align: left; display: flex; align-items: baseline; gap: 6px; }
+      .artisanal { margin-top: 36px; }
+      .section-title { font-size: 20px; margin-bottom: 18px; }
+      footer { margin-top: 48px; }
+      .footer-inner { grid-template-columns: 1fr 1fr; padding: 32px 16px 24px; gap: 24px; }
+    }
+    @media (max-width: 420px) {
+      .footer-inner { grid-template-columns: 1fr; }
+      .courier-eta { margin-left: 0; width: 100%; justify-content: space-between; }
+    }
     .footer-brand-logo {
       display: flex; align-items: center; gap: 6px;
       font-weight: 700; font-size: 15px; color: #111;
