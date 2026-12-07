@@ -105,20 +105,29 @@ html, body { overflow-x: hidden; }
   .hy-footer-grid { grid-template-columns: 2fr 1fr 1fr 1.5fr; }
 }
 @media (max-width: 1023px) {
-  .hy-summary { position: static; }
+  .hy-summary {
+    position: static;
+    order: -1;
+  }
 }
 @media (max-width: 600px) {
   .hy-wrap { padding: 0 1rem; }
-  .hy-back { margin-top: 1.25rem; }
-  .hy-h1 { font-size: 1.75rem; }
-  .hy-grid { padding: 1.25rem 0 2.5rem; gap: 1.25rem; }
-  .hy-card, .hy-summary { padding: 1.15rem; }
+  .hy-back { margin-top: 1rem; min-height: 36px; }
+  .hy-h1 { font-size: 1.65rem; }
+  .hy-grid { padding: 1rem 0 2rem; gap: 1rem; }
+  .hy-card, .hy-summary { padding: 1.15rem; border-radius: 1.15rem; }
+  .hy-card + .hy-card { margin-top: 1rem; }
   .hy-row { grid-template-columns: 1fr; gap: 0; }
+  .hy-input, .hy-textarea { min-height: 44px; border-radius: 0.75rem; padding: 0.7rem 0.85rem; }
+  .hy-pay-btn { min-height: 46px; border-radius: 0.75rem; }
   .hy-total b { font-size: 1.35rem; }
 }
 @media (max-width: 520px) {
-  .hy-footer-grid { grid-template-columns: 1fr; gap: 1.5rem; }
-  .hy-news input { min-width: 0; }
+  .hy-footer-grid { grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+  .hy-footer-grid > div:first-child,
+  .hy-footer-grid > div:last-child { grid-column: 1 / -1; }
+  .hy-news input { min-width: 0; min-height: 40px; }
+  .hy-news button { min-height: 40px; padding: 0.4rem 1rem; }
 }
 @media (max-width: 380px) {
   .hy-pay-row { grid-template-columns: 1fr; }

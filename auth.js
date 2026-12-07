@@ -529,8 +529,10 @@ const HeartlyAuth = {
     }
   },
 
-  // 7. Mobile Navigation Toggle
+  // 7. Mobile App Bottom Navigation & Toggle
   initMobileNav() {
+    this.initAppBottomNav();
+
     const containers = document.querySelectorAll('nav .nav-container');
     containers.forEach(container => {
       const navLinks = container.querySelector('.nav-links');
@@ -569,6 +571,74 @@ const HeartlyAuth = {
         });
       }
     });
+  },
+
+  initAppBottomNav() {
+    if (document.querySelector('.app-bottom-nav')) return;
+
+    const path = window.location.pathname.toLowerCase();
+    const page = path.split('/').pop() || 'index.html';
+
+    const activeKey =
+      page === '' || page === 'index.html' ? 'home' :
+      page.includes('category') ? 'collections' :
+      page.includes('items') ? 'items' :
+      page.includes('checkout') ? 'box' :
+      page.includes('track') ? 'track' : '';
+
+    const tabs = [
+      {
+        key: 'home',
+        href: 'index.html',
+        label: 'Home',
+        icon: '<svg viewBox="0 0 24 24" class="fill-active" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/></svg>'
+      },
+      {
+        key: 'collections',
+        href: 'category.html',
+        label: 'Explore',
+        icon: '<svg viewBox="0 0 24 24" class="fill-active" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>'
+      },
+      {
+        key: 'items',
+        href: 'items.html',
+        label: 'Items',
+        icon: '<svg viewBox="0 0 24 24" class="fill-active" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>'
+      },
+      {
+        key: 'box',
+        href: 'checkout.html',
+        label: 'Box',
+        badge: true,
+        icon: '<svg viewBox="0 0 24 24" class="fill-active" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>'
+      },
+      {
+        key: 'track',
+        href: 'track.html',
+        label: 'Track',
+        icon: '<svg viewBox="0 0 24 24" class="fill-active" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>'
+      }
+    ];
+
+    const nav = document.createElement('div');
+    nav.className = 'app-bottom-nav';
+    nav.setAttribute('role', 'navigation');
+    nav.setAttribute('aria-label', 'Mobile app navigation');
+    nav.innerHTML = tabs.map(t => `
+      <a href="${t.href}" class="app-tab${activeKey === t.key ? ' is-active' : ''}" ${activeKey === t.key ? 'aria-current="page"' : ''}>
+        <span class="app-tab-icon-wrap">
+          ${t.icon}
+          ${t.badge ? '<span class="app-tab-badge" id="bottom-cart-count" data-count="0">0</span>' : ''}
+        </span>
+        <span>${t.label}</span>
+      </a>
+    `).join('');
+
+    document.body.appendChild(nav);
+
+    if (typeof HeartlyCart !== 'undefined' && HeartlyCart.updateCartBadges) {
+      HeartlyCart.updateCartBadges();
+    }
   },
 
   // 8. Initialize

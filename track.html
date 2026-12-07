@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#b7102a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Heartly" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <title>Heartly — Tracking Your Joy</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -308,7 +314,24 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 20px;
     }
-    @media (max-width: 640px) { .art-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .art-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 12px;
+        padding: 2px 16px 6px;
+        margin: 0 -16px;
+      }
+      .art-grid::-webkit-scrollbar { display: none; }
+      .art-card {
+        flex: 0 0 78%;
+        scroll-snap-align: start;
+        padding: 18px;
+      }
+    }
     .art-card {
       background: #fff;
       border: 1px solid #f0f0f0;
@@ -346,18 +369,21 @@
       gap: 32px;
     }
     @media (max-width: 640px) {
-      main { padding: 24px 16px; }
+      main { padding: 20px 16px; }
       .page-title { font-size: 24px; }
+      .grid { gap: 16px; margin-top: 18px; }
       .status-bar { padding: 14px 16px; }
-      .timeline-wrap { padding: 24px 16px 20px; }
+      .timeline-wrap { padding: 20px 16px 18px; }
       .tl-item { gap: 12px; }
+      .tl-item:not(:last-child) .tl-content { padding-bottom: 24px; }
       .tl-label { flex-wrap: wrap; }
       .courier-card { flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
       .courier-eta { margin-left: 44px; text-align: left; display: flex; align-items: baseline; gap: 6px; }
-      .artisanal { margin-top: 36px; }
-      .section-title { font-size: 20px; margin-bottom: 18px; }
-      footer { margin-top: 48px; }
-      .footer-inner { grid-template-columns: 1fr 1fr; padding: 32px 16px 24px; gap: 24px; }
+      .artisanal { margin-top: 28px; }
+      .section-title { font-size: 19px; margin-bottom: 14px; }
+      footer { margin-top: 36px; }
+      .footer-inner { grid-template-columns: 1fr 1fr; padding: 24px 16px 20px; gap: 20px; }
+      .footer-inner > div:first-child { grid-column: 1 / -1; }
     }
     @media (max-width: 420px) {
       .footer-inner { grid-template-columns: 1fr; }

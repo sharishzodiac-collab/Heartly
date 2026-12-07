@@ -104,9 +104,10 @@ const HeartlyCart = {
   // 3. UI Helpers
   updateCartBadges() {
     const totals = this.getTotals();
-    const badges = document.querySelectorAll('.cart-badge, #cart-count');
+    const badges = document.querySelectorAll('.cart-badge, #cart-count, .app-tab-badge, #bottom-cart-count');
     badges.forEach(badge => {
       badge.textContent = totals.count;
+      badge.setAttribute('data-count', String(totals.count));
       badge.classList.remove('bump');
       void badge.offsetWidth; // trigger reflow
       badge.classList.add('bump');
@@ -227,9 +228,42 @@ const HeartlyCart = {
   },
 
   // 5. Checkout Page Dynamic Rendering
+  renderMobileCheckoutBar(items, totals) {
+    let bar = document.querySelector('.mobile-checkout-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'mobile-checkout-bar';
+      document.body.appendChild(bar);
+    }
+
+    const isEmpty = items.length === 0;
+    bar.innerHTML = `
+      <div class="mobile-checkout-meta">
+        <span class="mobile-checkout-lbl">${isEmpty ? 'Surprise Box' : `Total (${totals.count} item${totals.count > 1 ? 's' : ''})`}</span>
+        <span class="mobile-checkout-total">$${totals.total.toFixed(2)}</span>
+      </div>
+      <button type="button" id="mobile-btn-complete-order" class="mobile-checkout-btn${isEmpty ? ' is-disabled' : ''}">
+        ${isEmpty ? 'Browse Gifts' : 'Complete Order'}
+      </button>
+    `;
+
+    const mobileBtn = document.getElementById('mobile-btn-complete-order');
+    if (mobileBtn) {
+      mobileBtn.addEventListener('click', () => {
+        if (isEmpty) {
+          window.location.href = 'category.html';
+        } else {
+          this.processCheckout();
+        }
+      });
+    }
+  },
+
   renderCheckoutSummary() {
     const summaryAside = document.querySelector('.hy-summary');
     if (!summaryAside) return;
+
+    document.body.classList.add('page-checkout');
 
     const items = this.getItems();
     const totals = this.getTotals();
@@ -261,6 +295,7 @@ const HeartlyCart = {
           </div>
         </div>
       `;
+      this.renderMobileCheckoutBar(items, totals);
       return;
     }
 
@@ -275,9 +310,9 @@ const HeartlyCart = {
             <span class="hy-price" style="font-weight: 700; color: #b7102a; font-size: 0.875rem;">$${(item.price * item.quantity).toFixed(2)}</span>
             <div style="display: flex; align-items: center; gap: 6px;">
               <button type="button" class="qty-btn" onclick="HeartlyCart.updateQty('${item.id}', -1)" style="width:22px; height:22px; border:1px solid #ccc; background:#fff; border-radius:4px; cursor:pointer; font-size:12px; font-weight:bold;">-</button>
-              <span style="font-size:0.8rem; font-weight:600; min-width:16px; text-align:center;">${item.quantity}</span>
+              <span style="font-size:0.85rem; font-weight:600; min-width:18px; text-align:center;">${item.quantity}</span>
               <button type="button" class="qty-btn" onclick="HeartlyCart.updateQty('${item.id}', 1)" style="width:22px; height:22px; border:1px solid #ccc; background:#fff; border-radius:4px; cursor:pointer; font-size:12px; font-weight:bold;">+</button>
-              <button type="button" onclick="HeartlyCart.removeItem('${item.id}')" title="Remove item" style="background:none; border:none; color:#999; cursor:pointer; font-size:14px; margin-left:4px;">&times;</button>
+              <button type="button" onclick="HeartlyCart.removeItem('${item.id}')" title="Remove item" style="background:none; border:none; color:#999; cursor:pointer; font-size:18px; width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; margin-left:2px;">&times;</button>
             </div>
           </div>
         </div>
@@ -317,6 +352,8 @@ const HeartlyCart = {
         this.processCheckout();
       });
     }
+
+    this.renderMobileCheckoutBar(items, totals);
   },
 
   processCheckout() {

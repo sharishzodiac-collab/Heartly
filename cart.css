@@ -93,7 +93,28 @@
   border-color: #999 !important;
 }
 
-/* ── Shared Mobile Navigation & Media Queries ── */
+/* ── Touch Ergonomics & App Feel ── */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+/* ── Shared Mobile App Shell & Media Queries ── */
+.app-bottom-nav {
+  display: none;
+}
+
+.mobile-checkout-bar {
+  display: none;
+}
+
 .nav-toggle {
   display: none;
   align-items: center;
@@ -142,25 +163,48 @@
 }
 
 @media (max-width: 860px) {
+  body {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Prevent iOS auto-zoom on form focus */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Compact Native-Style App Top Bar */
+  nav:not(.app-bottom-nav) {
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border-bottom: 1px solid rgba(23, 23, 28, 0.08) !important;
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.03) !important;
+  }
+
   nav .nav-container {
-    height: auto;
-    min-height: 64px;
-    padding: 0.75rem 1.25rem;
-    flex-wrap: wrap;
-    gap: 0.5rem 0.75rem;
+    height: 58px !important;
+    min-height: 58px;
+    padding: 0.5rem 1rem !important;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
   }
 
   .logo-icon {
-    width: 28px;
-    height: 28px;
+    width: 26px !important;
+    height: 26px !important;
   }
 
   .logo-text {
-    font-size: 1.5rem;
+    font-size: 1.4rem !important;
   }
 
-  .nav-toggle {
-    display: inline-flex;
+  .nav-links,
+  .nav-toggle,
+  .nav-actions > .cart-nav-link,
+  .nav-actions > .btn-primary {
+    display: none !important;
   }
 
   .nav-actions {
@@ -168,94 +212,203 @@
     gap: 8px;
   }
 
-  .nav-actions > .btn-primary {
-    display: none !important;
+  /* Persistent Bottom App Tab Bar */
+  .app-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: auto;
+    z-index: 1200;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(23, 23, 28, 0.08);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
   }
 
-  .nav-links {
-    display: none;
-    order: 4;
-    width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.25rem;
-    padding: 0.75rem 0 0.35rem;
-    margin-top: 0.35rem;
-    border-top: 1px solid rgba(183, 16, 42, 0.12);
-  }
-
-  .nav-links.is-open {
+  .app-tab {
+    position: relative;
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 48px;
+    padding: 4px 2px;
+    color: #6b7280;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    border-radius: 12px;
+    transition: color 0.18s ease, transform 0.12s ease, background-color 0.18s ease;
   }
 
-  .nav-links a {
-    display: block;
-    padding: 0.65rem 0.75rem;
-    border-radius: 10px;
-    border-bottom: none;
-    font-size: 0.95rem;
+  .app-tab:active {
+    transform: scale(0.92);
+    background: rgba(183, 16, 42, 0.06);
   }
 
-  .nav-links a.active {
-    background: rgba(183, 16, 42, 0.08);
+  .app-tab.is-active {
     color: var(--primary-red, #b7102a);
-    border-bottom: none;
+  }
+
+  .app-tab-icon-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 26px;
+    border-radius: 999px;
+    transition: background-color 0.18s ease;
+  }
+
+  .app-tab.is-active .app-tab-icon-wrap {
+    background: rgba(183, 16, 42, 0.11);
+  }
+
+  .app-tab svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .app-tab.is-active svg.fill-active {
+    fill: rgba(183, 16, 42, 0.14);
+  }
+
+  .app-tab-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--primary-red, #b7102a);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 17px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(183, 16, 42, 0.35);
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .app-tab-badge.bump {
+    transform: scale(1.3);
+  }
+
+  .app-tab-badge:empty,
+  .app-tab-badge[data-count="0"] {
+    display: none;
+  }
+
+  /* Sticky Checkout Action Bar (sits above bottom tab bar) */
+  body.page-checkout {
+    padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-checkout-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(61px + env(safe-area-inset-bottom, 0px));
+    z-index: 1150;
+    padding: 10px 16px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(23, 23, 28, 0.08);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+  }
+
+  .mobile-checkout-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .mobile-checkout-lbl {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .mobile-checkout-total {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--primary-red, #b7102a);
+    line-height: 1.2;
+  }
+
+  .mobile-checkout-btn {
+    flex: 1;
+    max-width: 220px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 999px;
+    background: var(--primary-red, #b7102a);
+    color: #ffffff;
+    font-size: 0.925rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(183, 16, 42, 0.25);
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+
+  .mobile-checkout-btn:active {
+    transform: scale(0.97);
+  }
+
+  .mobile-checkout-btn.is-disabled {
+    opacity: 0.55;
+  }
+
+  /* Toast sits safely above the bottom tab bar */
+  .toast {
+    left: 1rem;
+    right: 1rem;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+  }
+
+  body.page-checkout .toast {
+    bottom: calc(148px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Finger-friendly quantity buttons in checkout */
+  .qty-btn {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 15px !important;
+    border-radius: 8px !important;
   }
 }
 
 @media (max-width: 480px) {
-  nav .nav-container {
-    padding: 0.65rem 1rem;
-    gap: 0.5rem;
-  }
-
-  .logo-icon {
-    width: 24px;
-    height: 24px;
-  }
-
-  .logo-text {
-    font-size: 1.3rem;
-  }
-
-  .nav-actions {
-    gap: 6px;
-  }
-
-  .cart-nav-link {
-    padding: 6px 10px;
-    font-size: 0.8rem;
-    gap: 5px;
-  }
-
-  .cart-icon-svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  .cart-badge {
-    min-width: 18px;
-    height: 18px;
-    font-size: 0.7rem;
-    padding: 0 5px;
-  }
-
-  .nav-toggle {
-    width: 36px;
-    height: 36px;
-  }
-
   .toast {
-    left: 1rem;
-    right: 1rem;
-    bottom: 1rem;
-    max-width: none;
-    padding: 0.85rem 1rem;
-  }
-}
-
-@media (max-width: 360px) {
-  .cart-nav-link span:not(.cart-badge) {
-    display: none;
+    left: 0.75rem;
+    right: 0.75rem;
+    padding: 0.75rem 0.9rem;
   }
 }
